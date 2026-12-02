@@ -60,6 +60,52 @@
             margin-top: 15px;
         }
     </style>
+<style>
+  /* ダークモードがONのときだけ適用されるデザイン */
+  body.dark-mode {
+    background-color: #121212 !important;
+    color: #e0e0e0 !important;
+  }
+
+  body.dark-mode div,
+  body.dark-mode section,
+  body.dark-mode main {
+    background-color: transparent;
+    color: #e0e0e0;
+  }
+
+  body.dark-mode select,
+  body.dark-mode textarea,
+  body.dark-mode input[type="text"] {
+    background-color: #242424 !important;
+    color: #ffffff !important;
+    border: 1px solid #555555 !important;
+    border-radius: 6px;
+  }
+
+  body.dark-mode #feedback-area,
+  body.dark-mode #result-area,
+  body.dark-mode #model-answer-area {
+    background-color: #1e1e1e !important;
+    color: #e0e0e0 !important;
+    border: 1px solid #333333 !important;
+    border-radius: 8px;
+    padding: 10px;
+  }
+
+  body.dark-mode h1,
+  body.dark-mode h2,
+  body.dark-mode h3,
+  body.dark-mode strong {
+    color: #ffffff;
+  }
+
+  /* 穴あき練習で開いた文字を、ダークモード時だけ明るいオレンジに自動調整 */
+  body.dark-mode .mask-word[data-hidden="false"] {
+    color: #ffb74d !important;
+    border-bottom-color: #ffb74d !important;
+  }
+</style>
 </head>
 <body>
     <h1>鑑定理論 暗記テスト</h1>

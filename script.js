@@ -2870,17 +2870,20 @@ if (peekBtn) {
             maskWords.forEach(span => {
                 span.addEventListener("click", function() {
                     if (this.dataset.hidden === "true") {
-                        // 開く（ダークモードで見やすい黄色文字＋点線）
-                        this.style.color = "#ffd54f";
+                        // 開く（くっきり濃いオレンジ＋太字＋点線）
+                        this.style.color = #ffb74d"";
+                        this.style.fontWeight = "bold";
                         this.style.backgroundColor = "transparent";
-                        this.style.borderBottom = "1px dashed #ffd54f";
+                        this.style.borderBottom = "1px dashed #ffb74d";
                         this.dataset.hidden = "false";
                     } else {
                         // もう一度隠す
                         this.style.color = "transparent";
+                        this.style.fontWeight = "normal";
                         this.style.backgroundColor = "#555";
                         this.style.borderBottom = "none";
                         this.dataset.hidden = "true";
+                    }
                     }
                 });
             });
