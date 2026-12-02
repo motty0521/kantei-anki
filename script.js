@@ -2801,7 +2801,7 @@ document.getElementById("import-btn").addEventListener("click", function() {
 });
 
 // ==================================================
-// 6. 答えだけ見る機能（確認済みとして60点記録し、明日また復習に出す）
+// 6. 答えだけ見る機能（確認済み記録 ＋ 穴あき＆半分シャッフル練習付き）
 // ==================================================
 const peekBtn = document.getElementById("peek-answer-btn");
 if (peekBtn) {
@@ -2816,10 +2816,85 @@ if (peekBtn) {
         }
 
         document.getElementById("result-area").innerHTML = "<p>👀 模範解答を確認しました（今日のリストから消え、明日また復習に出ます）</p>";
-        document.getElementById("model-answer-area").innerHTML = "<p><strong>【模範解答】</strong><br>" + currentModelAnswer + "</p>";
+
+        // 模範解答エリアに3つの練習ボタンと本文を表示
+        const modelArea = document.getElementById("model-answer-area");
+        modelArea.innerHTML = `
+            <div style="margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+                <strong>【模範解答】</strong>
+                <button id="mask-half-btn" style="padding: 4px 10px; font-size: 0.85em; background-color: #0277bd; color: white; border: none; border-radius: 4px; cursor: pointer;">🎲 半分隠す</button>
+                <button id="mask-all-btn" style="padding: 4px 10px; font-size: 0.85em; background-color: #00796b; color: white; border: none; border-radius: 4px; cursor: pointer;">🔲 全部隠す</button>
+                <button id="mask-reset-btn" style="padding: 4px 10px; font-size: 0.85em; background-color: #546e7a; color: white; border: none; border-radius: 4px; cursor: pointer;">📄 全文に戻す</button>
+            </div>
+            <p id="model-answer-text" style="line-height: 1.9;">${currentModelAnswer}</p>
+        `;
         document.getElementById("feedback-area").style.display = "block";
+
+        const answerTextEl = document.getElementById("model-answer-text");
+
+        // 穴あきHTMLを生成してタップ開閉を設定する共通関数
+        function applyMask(mode) {
+            const regex = /([一-龯々]{2,})/g;
+            const matches = currentModelAnswer.match(regex) || [];
+            const hideIndices = new Set();
+
+            if (mode === "all") {
+                matches.forEach((_, i) => hideIndices.add(i));
+            } else if (mode === "half") {
+                // 全熟語のインデックスをシャッフルして、ちょうど半分を隠す対象に選ぶ
+                const indices = matches.map((_, i) => i);
+                for (let i = indices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [indices[i], indices[j]] = [indices[j], indices[i]];
+                }
+                const halfCount = Math.ceil(indices.length / 2);
+                for (let i = 0; i < halfCount; i++) {
+                    hideIndices.add(indices[i]);
+                }
+            }
+
+            let currentIndex = 0;
+            const maskedHtml = currentModelAnswer.replace(regex, function(match) {
+                const shouldHide = hideIndices.has(currentIndex);
+                currentIndex++;
+                if (shouldHide) {
+                    return `<span class="mask-word" data-hidden="true" style="background-color: #555; color: transparent; border-radius: 4px; padding: 1px 4px; margin: 0 2px; cursor: pointer; user-select: none; display: inline-block;">${match}</span>`;
+                }
+                return match;
+            });
+
+            answerTextEl.innerHTML = maskedHtml;
+
+            // 各隠れた単語をタップしたときの開閉処理
+            const maskWords = answerTextEl.querySelectorAll(".mask-word");
+            maskWords.forEach(span => {
+                span.addEventListener("click", function() {
+                    if (this.dataset.hidden === "true") {
+                        // 開く（ダークモードで見やすい黄色文字＋点線）
+                        this.style.color = "#ffd54f";
+                        this.style.backgroundColor = "transparent";
+                        this.style.borderBottom = "1px dashed #ffd54f";
+                        this.dataset.hidden = "false";
+                    } else {
+                        // もう一度隠す
+                        this.style.color = "transparent";
+                        this.style.backgroundColor = "#555";
+                        this.style.borderBottom = "none";
+                        this.dataset.hidden = "true";
+                    }
+                });
+            });
+        }
+
+        // 各ボタンのクリック動作
+        document.getElementById("mask-half-btn").addEventListener("click", () => applyMask("half"));
+        document.getElementById("mask-all-btn").addEventListener("click", () => applyMask("all"));
+        document.getElementById("mask-reset-btn").addEventListener("click", () => {
+            answerTextEl.innerHTML = currentModelAnswer;
+        });
     });
 }
+
 // ==================================================
 // 7. 問題・模範解答・重要度の修正機能（端末内に上書き保存）
 // ==================================================
