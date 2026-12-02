@@ -2865,13 +2865,13 @@ if (peekBtn) {
 
             answerTextEl.innerHTML = maskedHtml;
 
-            // 各隠れた単語をタップしたときの開閉処理
+           // 各隠れた単語をタップしたときの開閉処理
             const maskWords = answerTextEl.querySelectorAll(".mask-word");
             maskWords.forEach(span => {
                 span.addEventListener("click", function() {
                     if (this.dataset.hidden === "true") {
                         // 開く（くっきり濃いオレンジ＋太字＋点線）
-                        this.style.color = #ffb74d"";
+                        this.style.color = "#ffb74d";
                         this.style.fontWeight = "bold";
                         this.style.backgroundColor = "transparent";
                         this.style.borderBottom = "1px dashed #ffb74d";
@@ -2883,7 +2883,6 @@ if (peekBtn) {
                         this.style.backgroundColor = "#555";
                         this.style.borderBottom = "none";
                         this.dataset.hidden = "true";
-                    }
                     }
                 });
             });
@@ -3075,5 +3074,34 @@ if (resetEditsBtn) {
             alert("🗑️ 仮の修正データをリセットしました！最新の本体データを読み込みます。");
             location.reload();
         }
+    });
+}
+// ==================================================
+// 10. ライトモード / ダークモード切り替え機能（設定を記憶）
+// ==================================================
+const THEME_KEY = "kantei_app_theme";
+const themeToggleBtn = document.getElementById("theme-toggle-btn");
+
+// 画面の見た目とボタンの文字を更新する関数
+function applyTheme(isDark) {
+    if (isDark) {
+        document.body.classList.add("dark-mode");
+        if (themeToggleBtn) themeToggleBtn.textContent = "☀️ ライトモードにする";
+    } else {
+        document.body.classList.remove("dark-mode");
+        if (themeToggleBtn) themeToggleBtn.textContent = "🌙 ダークモードにする";
+    }
+}
+
+// アプリ起動時に前回保存した設定を読み込む
+const savedTheme = localStorage.getItem(THEME_KEY);
+applyTheme(savedTheme === "dark");
+
+// ボタンが押されたときに切り替えて保存する
+if (themeToggleBtn) {
+    themeToggleBtn.addEventListener("click", function() {
+        const isNowDark = !document.body.classList.contains("dark-mode");
+        applyTheme(isNowDark);
+        localStorage.setItem(THEME_KEY, isNowDark ? "dark" : "light");
     });
 }
